@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oh! — Reset Password</title>
+  <style>
+    :root {
+      --oh-darkest: #1a1a2e;
+      --oh-dark: #16213e;
+      --oh-surface: #1e2a3a;
+      --oh-surface-row: #243447;
+      --oh-teal: #3c6e71;
+      --oh-dark-blue: #284b63;
+      --oh-grey: #8e9aaf;
+      --oh-lightest: #f0f0f5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--oh-darkest);
+      color: var(--oh-lightest);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 18px;
+      box-shadow: 0 4px 12px rgba(60, 110, 113, 0.3);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--oh-grey);
+      margin-bottom: 28px;
+    }
+
+    .form-card {
+      background: var(--oh-surface);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    input[type="password"] {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--oh-surface-row);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--oh-lightest);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="password"]:focus {
+      border-color: var(--oh-teal);
+    }
+
+    input[type="password"]::placeholder {
+      color: var(--oh-grey);
+    }
+
+    .hint {
+      font-size: 10px;
+      color: var(--oh-grey);
+      text-align: left;
+      padding: 4px 16px 0;
+    }
+
+    .hint.error {
+      color: #e57373;
+    }
+
+    .hint.success {
+      color: #81c784;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 20px;
+    }
+
+    .btn-primary {
+      background-color: var(--oh-teal);
+      color: white;
+    }
+
+    .btn-primary:disabled {
+      background: var(--oh-surface-row);
+      color: var(--oh-grey);
+      cursor: not-allowed;
+    }
+
+    .btn-primary:not(:disabled):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 16px rgba(60, 110, 113, 0.45);
+    }
+
+    .btn-open {
+      background: var(--oh-surface);
+      color: var(--oh-teal);
+      border: 1px solid var(--oh-teal);
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 16px;
+    }
+
+    .btn-open:hover {
+      background: var(--oh-teal);
+      color: white;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .state { display: none; }
+    .state.active { display: block; }
+
+    .error-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .success-check {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      background: var(--oh-teal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-check svg {
+      width: 32px;
+      height: 32px;
+      stroke: white;
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .error-card {
+      background: var(--oh-surface);
+      border-radius: 20px;
+      padding: 32px 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://idzfakcrssgzajajqkql.supabase.co/storage/v1/object/public/public/app-icon.png" alt="Oh!" class="logo" />
+
+    <!-- ERROR STATE -->
+    <div id="state-error" class="state">
+      <div class="error-card">
+        <div class="error-icon">&#128551;</div>
+        <h1>Link Expired</h1>
+        <p class="subtitle" id="error-message">This password reset link has expired or is invalid. Please request a new one from the app.</p>
+        <a href="oh://" class="btn btn-open">Open Oh!</a>
+      </div>
+    </div>
+
+    <!-- LOADING STATE -->
+    <div id="state-loading" class="state active">
+      <div style="padding: 60px 0;">
+        <div class="spinner" style="width: 32px; height: 32px; border-width: 3px;"></div>
+        <p class="subtitle" style="margin-top: 16px; margin-bottom: 0;">Verifying your link...</p>
+      </div>
+    </div>
+
+    <!-- FORM STATE -->
+    <div id="state-form" class="state">
+      <h1>Set New Password</h1>
+      <p class="subtitle">Enter your new password below</p>
+
+      <div class="form-card">
+        <div class="input-group">
+          <input type="password" id="password" placeholder="New password" autocomplete="new-password" />
+          <p class="hint" id="password-hint"></p>
+        </div>
+        <div class="input-group">
+          <input type="password" id="confirm" placeholder="Confirm password" autocomplete="new-password" />
+          <p class="hint" id="confirm-hint"></p>
+        </div>
+      </div>
+
+      <p class="hint error" id="form-error" style="text-align: center; padding-bottom: 0;"></p>
+
+      <button class="btn btn-primary" id="submit-btn" disabled onclick="submitPassword()">
+        Update Password
+      </button>
+    </div>
+
+    <!-- SUCCESS STATE -->
+    <div id="state-success" class="state">
+      <div class="error-card">
+        <div class="success-check">
+          <svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"></polyline></svg>
+        </div>
+        <h1>Password Updated</h1>
+        <p class="subtitle">Your password has been changed successfully. You can now log in with your new password.</p>
+        <a href="oh://" class="btn btn-open">Open Oh!</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script>
+    const SUPABASE_URL = "https://idzfakcrssgzajajqkql.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_GEF53FokNcOBVMKCfl5N9w_2eYEqFVz";
+
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const states = ["loading", "error", "form", "success"];
+    function showState(name) {
+      states.forEach(s => {
+        document.getElementById("state-" + s).classList.toggle("active", s === name);
+      });
+    }
+
+    async function init() {
+      // Method 1: token_hash in query string (direct link from email template)
+      const urlParams = new URLSearchParams(window.location.search);
+      const tokenHash = urlParams.get("token_hash");
+      const type = urlParams.get("type");
+
+      if (tokenHash && type === "recovery") {
+        try {
+          const { error } = await sb.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: "recovery",
+          });
+          if (error) throw error;
+          showState("form");
+          document.getElementById("password").focus();
+          return;
+        } catch (e) {
+          console.error("OTP verify error:", e);
+          document.getElementById("error-message").textContent =
+            "This link has expired. Please request a new password reset from the app.";
+          showState("error");
+          return;
+        }
+      }
+
+      // Method 2: tokens in hash fragment (legacy redirect from Supabase verify endpoint)
+      const hash = window.location.hash.substring(1);
+      const hashParams = new URLSearchParams(hash);
+      const accessToken = hashParams.get("access_token");
+      const refreshToken = hashParams.get("refresh_token");
+      const hashType = hashParams.get("type");
+
+      if (accessToken && refreshToken && hashType === "recovery") {
+        try {
+          const { error } = await sb.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (error) throw error;
+          showState("form");
+          document.getElementById("password").focus();
+          return;
+        } catch (e) {
+          console.error("Session error:", e);
+          document.getElementById("error-message").textContent =
+            "This link has expired. Please request a new password reset from the app.";
+          showState("error");
+          return;
+        }
+      }
+
+      // No valid tokens found
+      document.getElementById("error-message").textContent =
+        "This password reset link is invalid. Please request a new one from the app.";
+      showState("error");
+    }
+
+    // Validation
+    const passwordInput = document.getElementById("password");
+    const confirmInput = document.getElementById("confirm");
+    const submitBtn = document.getElementById("submit-btn");
+    const passwordHint = document.getElementById("password-hint");
+    const confirmHint = document.getElementById("confirm-hint");
+
+    function validate() {
+      const pw = passwordInput.value;
+      const cf = confirmInput.value;
+      let valid = true;
+
+      if (pw.length > 0 && pw.length < 8) {
+        passwordHint.textContent = "At least 8 characters";
+        passwordHint.className = "hint error";
+        valid = false;
+      } else if (pw.length >= 8) {
+        passwordHint.textContent = "Looks good";
+        passwordHint.className = "hint success";
+      } else {
+        passwordHint.textContent = "";
+      }
+
+      if (cf.length > 0 && pw !== cf) {
+        confirmHint.textContent = "Passwords don't match";
+        confirmHint.className = "hint error";
+        valid = false;
+      } else if (cf.length > 0 && pw === cf) {
+        confirmHint.textContent = "Passwords match";
+        confirmHint.className = "hint success";
+      } else {
+        confirmHint.textContent = "";
+      }
+
+      submitBtn.disabled = !(pw.length >= 8 && pw === cf);
+      return valid && pw.length >= 8 && pw === cf;
+    }
+
+    passwordInput.addEventListener("input", validate);
+    confirmInput.addEventListener("input", validate);
+
+    // Submit
+    async function submitPassword() {
+      const pw = passwordInput.value;
+      if (!validate()) return;
+
+      const formError = document.getElementById("form-error");
+      formError.textContent = "";
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<div class="spinner"></div>';
+
+      try {
+        const { error } = await sb.auth.updateUser({ password: pw });
+        if (error) throw error;
+        showState("success");
+      } catch (e) {
+        console.error("Update error:", e);
+        formError.textContent = e.message || "Failed to update password. Please try again.";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Update Password";
+      }
+    }
+
+    // Allow Enter key to submit
+    confirmInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !submitBtn.disabled) submitPassword();
+    });
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") confirmInput.focus();
+    });
+
+    init();
+  </script>
+</body>
+</html>
